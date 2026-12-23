@@ -64,14 +64,25 @@
     #benvenuto p { font-size: 26px; font-weight: bold; margin-top: 20px; }
        #benvenuto.nascosto { animation: chiudi 1.2s ease-in forwards; pointer-events: none; }
     @keyframes apri { from { clip-path: ellipse(0% 0% at 50% 50%); } to { clip-path: ellipse(75% 75% at 50% 50%); } }
-    @keyframes chiudi { from { clip-path: ellipse(75% 75% at 50% 50%); } to { clip-path: ellipse(0% 0% at 50% 50%); } }</style>
+    @keyframes chiudi { from { clip-path: ellipse(75% 75% at 50% 50%); } to { clip-path: ellipse(0% 0% at 50% 50%); } }    #home { min-height: 80vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; }
+    #home h1 { font-size: 34px; }
+    .scheda-btn { width: 100%; max-width: 400px; padding: 28px 20px; font-size: 22px; font-weight: bold; background: #d32f2f; color: white; border-radius: 14px; box-shadow: 0 4px 12px rgba(0,0,0,0.25); }
+    #app { display: none; }
+    #app.aperta { display: block; }
+    .indietro { background: #555; padding: 8px 14px; font-size: 15px; }</style>
 </head>
 <body>
     <div id="benvenuto">
     <img src="icona-512.png" alt="">
     <p>Welcome Marco</p>
   </div>
+  <div id="home">
+    <h1>MM Gym</h1>
+    <button class="scheda-btn" onclick="apriScheda()">🏋️ Scheda di allenamento di Marco</button>
+  </div>
 
+  <div id="app">
+    <button class="indietro" onclick="chiudiScheda()">← Indietro</button>
   <h1>MM Gym</h1>
 
   <form id="modulo">
@@ -101,7 +112,7 @@
     <button id="azzera" onclick="azzera()">Azzera</button>
   </div>
 
-  <script>
+  </div><script>
     // ===== DATI =====
     let esercizi = JSON.parse(localStorage.getItem("esercizi")) || [];
     let indiceModifica = null;
@@ -262,7 +273,14 @@
     aggiornaDisplay();
       setTimeout(() => {
       document.getElementById("benvenuto").classList.add("nascosto");
-    }, 3000);</script>
+    }, 3000);    function apriScheda() {
+      document.getElementById("home").style.display = "none";
+      document.getElementById("app").classList.add("aperta");
+    }
+    function chiudiScheda() {
+      document.getElementById("app").classList.remove("aperta");
+      document.getElementById("home").style.display = "flex";
+    }</script>
 
 </body>
 </html>
