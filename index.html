@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MM Gym</title>
+  <title>MM Gym</title>
   <link rel="manifest" href="manifest.json">
   <link rel="apple-touch-icon" href="icona-180.png">
   <link rel="icon" href="icona-192.png">
@@ -39,7 +39,8 @@
     #etichetta { flex: 1; font-size: 14px; }
     .cronometro button { padding: 10px 14px; }
     #azzera { background: #555; }
-        /* Adattamento schermi piccoli */
+
+    /* Adattamento schermi piccoli */
     * { box-sizing: border-box; }
     input, select { width: 100%; min-width: 0; }
 
@@ -52,75 +53,186 @@
       .cronometro { gap: 6px; padding: 10px; }
       .cronometro button { padding: 10px; }
     }
-      #benvenuto {
+
+    /* Schermata di benvenuto */
+    #benvenuto {
       position: fixed; inset: 0; z-index: 999;
       background: #d32f2f; color: white;
       display: flex; flex-direction: column;
       align-items: center; justify-content: center;
-           clip-path: ellipse(0% 0% at 50% 50%);
+      clip-path: ellipse(0% 0% at 50% 50%);
       animation: apri 1.5s ease-out forwards;
     }
     #benvenuto img { width: 140px; border-radius: 28px; }
     #benvenuto p { font-size: 26px; font-weight: bold; margin-top: 20px; }
-       #benvenuto.nascosto { animation: chiudi 1.2s ease-in forwards; pointer-events: none; }
+    #benvenuto.nascosto { animation: chiudi 1.2s ease-in forwards; pointer-events: none; }
     @keyframes apri { from { clip-path: ellipse(0% 0% at 50% 50%); } to { clip-path: ellipse(75% 75% at 50% 50%); } }
-    @keyframes chiudi { from { clip-path: ellipse(75% 75% at 50% 50%); } to { clip-path: ellipse(0% 0% at 50% 50%); } }    #home { min-height: 80vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; }
-    #home h1 { font-size: 34px; }
-    .scheda-btn { width: 100%; max-width: 400px; padding: 28px 20px; font-size: 22px; font-weight: bold; background: #d32f2f; color: white; border-radius: 14px; box-shadow: 0 4px 12px rgba(0,0,0,0.25); }
+    @keyframes chiudi { from { clip-path: ellipse(75% 75% at 50% 50%); } to { clip-path: ellipse(0% 0% at 50% 50%); } }
+
+    /* Schermata iniziale con le schede */
+    #home { min-height: 80vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; }
+    #home h1 { font-size: 34px; margin-bottom: 10px; }
+    #elenco-schede { width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: 12px; }
+    .riga-scheda { display: flex; gap: 8px; }
+    .scheda-btn {
+      flex: 1; padding: 24px 16px; font-size: 20px; font-weight: bold;
+      background: #d32f2f; color: white; border-radius: 14px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.25); text-align: left;
+    }
+    .piccolo { padding: 0 14px; font-size: 18px; border-radius: 14px; }
+    .rinomina { background: #f9a825; }
+    .cancella { background: #555; }
+    .nuova-btn {
+      width: 100%; max-width: 420px; padding: 18px; font-size: 18px; font-weight: bold;
+      background: white; color: #d32f2f; border: 2px dashed #d32f2f; border-radius: 14px;
+    }
     #app { display: none; }
     #app.aperta { display: block; }
-    .indietro { background: #555; padding: 8px 14px; font-size: 15px; }</style>
+    .indietro { background: #555; padding: 8px 14px; font-size: 15px; }
+  </style>
 </head>
 <body>
-    <div id="benvenuto">
+
+  <div id="benvenuto">
     <img src="icona-512.png" alt="">
     <p>Welcome Marco</p>
   </div>
+
   <div id="home">
     <h1>MM Gym</h1>
-    <button class="scheda-btn" onclick="apriScheda()">🏋️ Scheda di allenamento di Marco</button>
+    <div id="elenco-schede"></div>
+    <button class="nuova-btn" onclick="nuovaScheda()">+ Nuova scheda</button>
   </div>
 
   <div id="app">
     <button class="indietro" onclick="chiudiScheda()">← Indietro</button>
-  <h1>MM Gym</h1>
+    <h1 id="titolo-scheda">MM Gym</h1>
 
-  <form id="modulo">
-    <select id="gruppo" class="largo">
-      <option>Petto</option>
-      <option>Dorso</option>
-      <option>Spalle</option>
-      <option>Bicipiti</option>
-      <option>Tricipiti</option>
-      <option>Gambe</option>
-      <option>Addome</option>
-    </select>
-    <input id="esercizio" class="largo" placeholder="Nome esercizio" required>
-    <input id="serie" type="number" placeholder="Serie" required>
-    <input id="ripetizioni" placeholder="Ripetizioni" required>
-    <input id="recupero" type="number" placeholder="Recupero (secondi)">
-    <input id="carico" type="number" step="0.5" placeholder="Carico (kg)">
-    <button type="submit" id="pulsante" class="largo">Aggiungi esercizio</button>
-  </form>
+    <form id="modulo">
+      <select id="gruppo" class="largo">
+        <option>Petto</option>
+        <option>Dorso</option>
+        <option>Spalle</option>
+        <option>Bicipiti</option>
+        <option>Tricipiti</option>
+        <option>Gambe</option>
+        <option>Addome</option>
+      </select>
+      <input id="esercizio" class="largo" placeholder="Nome esercizio" required>
+      <input id="serie" type="number" placeholder="Serie" required>
+      <input id="ripetizioni" placeholder="Ripetizioni" required>
+      <input id="recupero" type="number" placeholder="Recupero (secondi)">
+      <input id="carico" type="number" step="0.5" placeholder="Carico (kg)">
+      <button type="submit" id="pulsante" class="largo">Aggiungi esercizio</button>
+    </form>
 
-  <div id="scheda"></div>
+    <div id="scheda"></div>
 
-  <div class="cronometro">
-    <span id="display">00:00</span>
-    <span id="etichetta">Cronometro</span>
-    <button id="avvia" onclick="avviaPausa()">Avvia</button>
-    <button id="azzera" onclick="azzera()">Azzera</button>
+    <div class="cronometro">
+      <span id="display">00:00</span>
+      <span id="etichetta">Cronometro</span>
+      <button id="avvia" onclick="avviaPausa()">Avvia</button>
+      <button id="azzera" onclick="azzera()">Azzera</button>
+    </div>
   </div>
 
-  </div><script>
-    // ===== DATI =====
-    let esercizi = JSON.parse(localStorage.getItem("esercizi")) || [];
-    let indiceModifica = null;
-
-    function salva() {
-      localStorage.setItem("esercizi", JSON.stringify(esercizi));
+  <script>
+    // ===== SCHEDE =====
+    // Tutte le schede sono salvate insieme. La prima volta, gli esercizi
+    // già inseriti finiscono nella prima scheda, così non si perde niente.
+    let schede = JSON.parse(localStorage.getItem("schede") || "null");
+    if (!schede) {
+      const vecchi = JSON.parse(localStorage.getItem("esercizi") || "[]");
+      schede = [{ nome: "Scheda di allenamento di Marco", esercizi: vecchi }];
+      localStorage.setItem("schede", JSON.stringify(schede));
     }
 
+    let corrente = null;      // numero della scheda aperta
+    let esercizi = [];        // esercizi della scheda aperta
+    let indiceModifica = null;
+
+    function salvaSchede() {
+      localStorage.setItem("schede", JSON.stringify(schede));
+    }
+
+    function salva() {
+      if (corrente !== null) schede[corrente].esercizi = esercizi;
+      salvaSchede();
+    }
+
+    function mostraHome() {
+      const elenco = document.getElementById("elenco-schede");
+      elenco.innerHTML = "";
+      schede.forEach((s, i) => {
+        const riga = document.createElement("div");
+        riga.className = "riga-scheda";
+
+        const apri = document.createElement("button");
+        apri.className = "scheda-btn";
+        apri.textContent = "🏋️ " + s.nome;
+        apri.onclick = () => apriScheda(i);
+
+        const rin = document.createElement("button");
+        rin.className = "piccolo rinomina";
+        rin.textContent = "✏️";
+        rin.onclick = () => rinominaScheda(i);
+
+        const canc = document.createElement("button");
+        canc.className = "piccolo cancella";
+        canc.textContent = "🗑";
+        canc.onclick = () => eliminaScheda(i);
+
+        riga.append(apri, rin, canc);
+        elenco.appendChild(riga);
+      });
+    }
+
+    function nuovaScheda() {
+      const nome = prompt("Nome della nuova scheda:", "Scheda di allenamento di Marco " + (schede.length + 1));
+      if (!nome || !nome.trim()) return;
+      schede.push({ nome: nome.trim(), esercizi: [] });
+      salvaSchede();
+      mostraHome();
+    }
+
+    function rinominaScheda(i) {
+      const nome = prompt("Nuovo nome della scheda:", schede[i].nome);
+      if (!nome || !nome.trim()) return;
+      schede[i].nome = nome.trim();
+      salvaSchede();
+      mostraHome();
+    }
+
+    function eliminaScheda(i) {
+      const n = schede[i].esercizi.length;
+      if (!confirm('Vuoi eliminare "' + schede[i].nome + '" e i suoi ' + n + ' esercizi?')) return;
+      schede.splice(i, 1);
+      salvaSchede();
+      mostraHome();
+    }
+
+    function apriScheda(i) {
+      corrente = i;
+      esercizi = schede[i].esercizi;
+      indiceModifica = null;
+      document.getElementById("modulo").reset();
+      document.getElementById("pulsante").textContent = "Aggiungi esercizio";
+      document.getElementById("titolo-scheda").textContent = schede[i].nome;
+      mostra();
+      document.getElementById("home").style.display = "none";
+      document.getElementById("app").classList.add("aperta");
+      window.scrollTo(0, 0);
+    }
+
+    function chiudiScheda() {
+      document.getElementById("app").classList.remove("aperta");
+      document.getElementById("home").style.display = "flex";
+      corrente = null;
+      mostraHome();
+      window.scrollTo(0, 0);
+    }
+
+    // ===== ESERCIZI =====
     function mostra() {
       const scheda = document.getElementById("scheda");
       scheda.innerHTML = "";
@@ -269,18 +381,13 @@
       }
     }
 
-    mostra();
+    // ===== AVVIO =====
+    mostraHome();
     aggiornaDisplay();
-      setTimeout(() => {
+    setTimeout(() => {
       document.getElementById("benvenuto").classList.add("nascosto");
-    }, 3000);    function apriScheda() {
-      document.getElementById("home").style.display = "none";
-      document.getElementById("app").classList.add("aperta");
-    }
-    function chiudiScheda() {
-      document.getElementById("app").classList.remove("aperta");
-      document.getElementById("home").style.display = "flex";
-    }</script>
+    }, 3000);
+  </script>
 
 </body>
 </html>
