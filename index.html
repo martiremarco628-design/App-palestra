@@ -88,6 +88,11 @@
     }
     #app { display: none; }
     #app.aperta { display: block; }
+    #note {
+      width: 100%; min-height: 140px; padding: 12px; font-size: 16px; font-family: Arial, sans-serif;
+      border: 1px solid #ccc; border-radius: 8px; resize: vertical; background: white;
+    }
+    #note-salvate { font-size: 13px; color: #777; margin-top: 4px; }
     .indietro { background: #555; padding: 8px 14px; font-size: 15px; }
   </style>
 </head>
@@ -115,18 +120,23 @@
         <option>Spalle</option>
         <option>Bicipiti</option>
         <option>Tricipiti</option>
-        <option>Gambe</option>
+        <option>Quadricipiti</option>
+        <option>Femorali</option>
         <option>Addome</option>
       </select>
       <input id="esercizio" class="largo" placeholder="Nome esercizio" required>
       <input id="serie" type="number" placeholder="Serie" required>
       <input id="ripetizioni" placeholder="Ripetizioni" required>
       <input id="recupero" type="number" placeholder="Recupero (secondi)">
-      <input id="carico" type="number" step="0.5" placeholder="Carico (kg)">
+      <input id="carico" placeholder="Carico (es. 60 kg)">
       <button type="submit" id="pulsante" class="largo">Aggiungi esercizio</button>
     </form>
 
     <div id="scheda"></div>
+
+    <h2>📝 Note</h2>
+    <textarea id="note" placeholder="Scrivi qui quello che vuoi ricordare..."></textarea>
+    <div id="note-salvate">Le note si salvano da sole</div>
 
     <div class="cronometro">
       <span id="display">00:00</span>
@@ -146,6 +156,10 @@
       schede = [{ nome: "Scheda di allenamento di Marco", esercizi: vecchi }];
       localStorage.setItem("schede", JSON.stringify(schede));
     }
+
+    // Il vecchio gruppo "Gambe" ora si chiama "Quadricipiti"
+    schede.forEach(s => s.esercizi.forEach(e => { if (e.gruppo === "Gambe") e.gruppo = "Quadricipiti"; }));
+    localStorage.setItem("schede", JSON.stringify(schede));
 
     let corrente = null;      // numero della scheda aperta
     let esercizi = [];        // esercizi della scheda aperta
@@ -218,6 +232,7 @@
       document.getElementById("modulo").reset();
       document.getElementById("pulsante").textContent = "Aggiungi esercizio";
       document.getElementById("titolo-scheda").textContent = schede[i].nome;
+      document.getElementById("note").value = schede[i].note || "";
       mostra();
       document.getElementById("home").style.display = "none";
       document.getElementById("app").classList.add("aperta");
@@ -232,6 +247,13 @@
       window.scrollTo(0, 0);
     }
 
+    // ===== NOTE =====
+    document.getElementById("note").addEventListener("input", function () {
+      if (corrente === null) return;
+      schede[corrente].note = this.value;
+      salvaSchede();
+    });
+
     // ===== ESERCIZI =====
     function mostra() {
       const scheda = document.getElementById("scheda");
@@ -239,7 +261,7 @@
       const gruppi = [...new Set(esercizi.map(e => e.gruppo))];
 
       gruppi.forEach(g => {
-        let html = "<h2>" + g + "</h2><table><tr><th>Esercizio</th><th>Serie</th><th>Rip.</th><th>Recupero (s)</th><th>Carico (kg)</th><th></th></tr>";
+        let html = "<h2>" + g + "</h2><table><tr><th>Esercizio</th><th>Serie</th><th>Rip.</th><th>Recupero (s)</th><th>Carico</th><th></th></tr>";
         esercizi.forEach((e, i) => {
           if (e.gruppo === g) {
             html += `<tr>
@@ -265,7 +287,7 @@
       document.getElementById("serie").value = e.serie;
       document.getElementById("ripetizioni").value = e.ripetizioni;
       document.getElementById("recupero").value = parseInt(e.recupero) || "";
-      document.getElementById("carico").value = parseFloat(e.carico) || "";
+      document.getElementById("carico").value = e.carico || "";
       indiceModifica = i;
       document.getElementById("pulsante").textContent = "Salva modifiche";
       window.scrollTo({ top: 0, behavior: "smooth" });
